@@ -56,6 +56,10 @@ locales, libraries and module-specific rules, and wins where it differs.
 - Every new file must be added to the `.toc`. Libraries first, then locales, `Core\Main.lua` last.
 - Libraries live in `Libs/`, are not in the repo (`.gitignore`) and are fetched from the
   `externals` in `.pkgmeta`. Never modify a library.
+- Shared files: `Core/OptionsPanel.lua` and `Core/Names.lua` are the same file in every addon that
+  uses them. The masters are in `~/.claude/shared/Core/`, synced with
+  `~/.claude/shared/sync-shared.sh` (`check`, `push`, `pull`; a new addon needs its lines in
+  `sync-shared.conf`). Change the master and push it; never change only one copy.
 
 ## Working with the Blizzard UI
 
@@ -99,10 +103,7 @@ locales, libraries and module-specific rules, and wins where it differs.
 - Refresh the values in the canvas's `OnRefresh` (called through `securecallfunction`), not in an
   `OnShow` script. Do not add own frames to `UISpecialFrames`: Blizzard's panel manager reads those
   globals and carries the taint into the game menu.
-- `Core/OptionsPanel.lua` is the same file in every addon. The master is
-  `~/.claude/shared/Core/OptionsPanel.lua`, synced with `~/.claude/shared/sync-shared.sh`
-  (`check`, `push`, `pull`; a new addon needs its line in `sync-shared.conf`). Change the master and
-  push it; never change only one copy.
+- `Core/OptionsPanel.lua` is a shared file (see "Addon structure").
 
 ## Clients and compatibility
 
@@ -117,13 +118,15 @@ MoP Classic use the Classic UI.
   branch on clients anywhere else. Put Blizzard UI access that is likely to differ (frame internals,
   sending chat messages via `C_ChatInfo.SendChatMessage` or `SendChatMessage`, secret values) behind
   `ns.Compat` from the start.
-- A single-client addon has no compatibility layer and no client checks.
+- A single-client addon has no client checks in its code. It still has `Core/Compat.lua` with what
+  the shared files need (`HasRealmNames()` for `Core/Names.lua`) and what is likely to differ (e.g.
+  `GetRuleset()`), so supporting a second client only extends that file and the `.toc`.
 
 ## Character names
 
 Names differ per client. When a feature builds, compares or shows names, use `ns.Names`
-(`Core/Names.lua`, with `ns.Compat.HasRealmNames()`; the reference implementation is in GryphonMail,
-https://github.com/Clausi/gryphonMail). Never use `Ambiguate`.
+(`Core/Names.lua`, a shared file, see "Addon structure"; it needs
+`ns.Compat.HasRealmNames()`). Never use `Ambiguate`.
 
 - **Forever:** names are "First Surname" (separator from
   `Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR`, a space) and carry no
