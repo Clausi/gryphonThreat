@@ -56,8 +56,8 @@ locales, libraries and module-specific rules, and wins where it differs.
 - Every new file must be added to the `.toc`. Libraries first, then locales, `Core\Main.lua` last.
 - Libraries live in `Libs/`, are not in the repo (`.gitignore`) and are fetched from the
   `externals` in `.pkgmeta`. Never modify a library.
-- Shared files: `Core/OptionsPanel.lua` and `Core/Names.lua` are the same file in every addon that
-  uses them. The masters are in `~/.claude/shared/Core/`, synced with
+- Shared files: `Core/OptionsPanel.lua`, `Core/Names.lua` and `Core/Suggestions.lua` (name
+  suggestions below an own edit box) are the same file in every addon that uses them. The masters are in `~/.claude/shared/Core/`, synced with
   `~/.claude/shared/sync-shared.sh` (`check`, `push`, `pull`; a new addon needs its lines in
   `sync-shared.conf`). Change the master and push it; never change only one copy.
 
