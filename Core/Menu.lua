@@ -664,6 +664,9 @@ function Menu.CreateSelectButton(parent, name, generator)
     function button:UpdateText()
         local root = NewNode()
         generator(root)
+        -- Cleared first: setting the same text again does not lay it out again, so a text set before
+        -- the button had its position (e.g. on a settings page before its first layout) stayed empty.
+        text:SetText("")
         text:SetText(FindSelectedText(root) or "")
     end
     SetupButtonStates(button, arrow, ARROW_ATLAS, button.UpdateText)
