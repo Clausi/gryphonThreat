@@ -28,11 +28,12 @@ local ROW_HEIGHT = 20
 local DIVIDER_HEIGHT = 13
 local MAX_LIST_HEIGHT = 20 * ROW_HEIGHT
 local MIN_WIDTH = 100
--- Space between the menu background's edge and the entries, as in Blizzard's menus (inset 8 plus
--- the background reaching 10 beyond the menu frame).
+-- Space between the menu background's edge and the entries, as in Blizzard's menus
+-- (MenuStyle1Mixin): the inset (8 left, right and top, 15 bottom) plus how far the background
+-- reaches beyond the menu frame (10 left and right, 3 top and bottom).
 local PADDING_X = 18
 local PADDING_TOP = 11
-local PADDING_BOTTOM = 12
+local PADDING_BOTTOM = 18
 local SCROLL_BAR_SPACE = 24
 local ARROW_SPACE = 20
 
