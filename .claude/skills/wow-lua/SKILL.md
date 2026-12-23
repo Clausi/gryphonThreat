@@ -56,8 +56,9 @@ locales, libraries and module-specific rules, and wins where it differs.
 - Every new file must be added to the `.toc`. Libraries first, then locales, `Core\Main.lua` last.
 - Libraries live in `Libs/`, are not in the repo (`.gitignore`) and are fetched from the
   `externals` in `.pkgmeta`. Never modify a library.
-- Shared files: `Core/OptionsPanel.lua`, `Core/Names.lua` and `Core/Suggestions.lua` (name
-  suggestions below an own edit box) are the same file in every addon that uses them. The masters are in `~/.claude/shared/Core/`, synced with
+- Shared files: `Core/OptionsPanel.lua`, `Core/Names.lua`, `Core/Suggestions.lua` (name
+  suggestions below an own edit box) and `Core/Menu.lua` (own dropdown and context menus) are the
+  same file in every addon that uses them. The masters are in `~/.claude/shared/Core/`, synced with
   `~/.claude/shared/sync-shared.sh` (`check`, `push`, `pull`; a new addon needs its lines in
   `sync-shared.conf`). Change the master and push it; never change only one copy.
 
@@ -81,6 +82,12 @@ locales, libraries and module-specific rules, and wins where it differs.
   `ContainerFrameContainer.ContainerFrames`).
 - Many frames are protected or secure (unit frames, action bars, ...). Do not move, show, hide or
   resize them in combat (`InCombatLockdown()`); defer such changes to `PLAYER_REGEN_ENABLED`.
+- Never use Blizzard's menu system (`MenuUtil`, `DropdownButton` / `WowStyle1*DropdownTemplate`,
+  `UIDropDownMenu_*`), anywhere. A menu opened by addon code writes to Blizzard's pooled menu and
+  menu element frames with tainted execution; Blizzard menus that reuse those frames later (e.g.
+  the damage meter dropdowns) then fail on secret values in combat. Use `ns.Menu`
+  (`Core/Menu.lua`): `Menu.Open` for context menus, `Menu.CreateArrowButton`,
+  `Menu.CreateFilterButton` and `Menu.CreateSelectButton` for dropdowns.
 - Own frames must not go through Blizzard's panel manager (`ShowUIPanel`, `HideUIPanel`,
   `HideParentPanel`, the scripts of `UIPanelCloseButton`): from addon code it is blocked in combat
   ("Interface action failed because of an AddOn"). Use `UIPanelCloseButtonNoScripts` with an own
@@ -107,7 +114,7 @@ locales, libraries and module-specific rules, and wins where it differs.
 
 ## Clients and compatibility
 
-Interface numbers: Forever 16001, Retail 120105, Classic Era 11509, Anniversary 20506,
+Interface numbers: Forever 16001, Retail 120107, Classic Era 11509, Anniversary 20506,
 MoP Classic 50504. Forever and Retail use the Mainline UI and API; Classic Era, Anniversary and
 MoP Classic use the Classic UI.
 
