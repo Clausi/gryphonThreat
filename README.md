@@ -110,6 +110,7 @@ GryphonThreat/
 │   ├── Compat.lua         # Client differences (Retail, Forever): threat API, secret values, damage meter look
 │   ├── Names.lua          # Character names per client (Forever "First Surname", Retail "Name-Realm")
 │   ├── Util.lua           # Print/Debug helpers, debug memory output, defaults
+│   ├── Menu.lua           # Own dropdown and context menus (shared file, no Blizzard menus, avoids taint)
 │   └── Main.lua           # Bootstrap: saved variables, module lifecycle, slash commands
 └── Modules/
     ├── ThreatData.lua     # Threat of the group (with pets) on the target, sorted

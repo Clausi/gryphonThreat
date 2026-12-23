@@ -500,33 +500,33 @@ local function OnWindowEnter()
     window:SetScript("OnUpdate", OnHoverUpdate)
 end
 
-local function GenerateSettingsMenu(_, rootDescription)
+-- Checkboxes keep the menu open, as in Blizzard's menus.
+local function GenerateSettingsMenu(root)
     local settings = GetCharSettings()
-    rootDescription:CreateButton(settings.locked and L["MENU_UNLOCK"] or L["MENU_LOCK"], function()
+    root:AddButton(settings.locked and L["MENU_UNLOCK"] or L["MENU_LOCK"], function()
         ThreatWindow:SetLocked(not settings.locked)
     end)
-    rootDescription:CreateCheckbox(L["MENU_TEST"], function()
-        return testMode
-    end, function()
+    root:AddButton(L["MENU_TEST"], function()
         ThreatWindow:SetTestMode(not testMode)
-    end)
+        return true
+    end):SetCheckbox(testMode)
     -- Missing on clients without the CVar. Not an Edit Mode setting: it does not depend on the layout.
     local TargetFrameThreat = ns.modules.TargetFrameThreat
     if TargetFrameThreat then
-        rootDescription:CreateCheckbox(L["MENU_TARGET_FRAME"], function()
-            return TargetFrameThreat:IsEnabled()
-        end, function()
+        root:AddButton(L["MENU_TARGET_FRAME"], function()
             TargetFrameThreat:SetEnabled(not TargetFrameThreat:IsEnabled())
-        end)
+            return true
+        end):SetCheckbox(TargetFrameThreat:IsEnabled())
     end
-    rootDescription:CreateButton(L["MENU_HIDE"], function()
+    root:AddButton(L["MENU_HIDE"], function()
         ThreatWindow:SetShown(false)
         ns:Print(L["WINDOW_HIDDEN"])
     end)
 end
 
 -- Settings button as DamageMeterSettingsDropdownButtonTemplate: a gear icon with own atlases per
--- button state. Opens a context menu instead of being a dropdown.
+-- button state. Opens a context menu at the cursor instead of being a dropdown (own menu, see
+-- Core/Menu.lua: Blizzard's menu frames are shared with the damage meter's dropdowns).
 local function CreateSettingsButton()
     local button = CreateFrame("Button", nil, window)
     button:SetSize(27, 27)
@@ -548,12 +548,18 @@ local function CreateSettingsButton()
     button:SetScript("OnMouseDown", function()
         SetIcon(style.settingsPressedAtlas)
     end)
-    button:SetScript("OnMouseUp", function()
+    local function UpdateIcon()
         SetIcon(button:IsMouseOver() and style.settingsHoverAtlas or style.settingsAtlas)
-    end)
+    end
+    button:SetScript("OnMouseUp", UpdateIcon)
+    button.OnMenuClosed = UpdateIcon
     button:SetScript("OnClick", function()
+        if ns.Menu.IsOpenFor(button) then
+            ns.Menu.Close()
+            return
+        end
         SetIcon(style.settingsOpenAtlas)
-        Compat.OpenContextMenu(button, GenerateSettingsMenu)
+        ns.Menu.Open(button, GenerateSettingsMenu)
     end)
     return button
 end

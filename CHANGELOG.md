@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Blizzard's damage meter dropdowns could fail in combat with a secret value error after the
+  settings menu (gear button) had been opened. The settings menu is now an own menu.
+
 ## [1.1.0] - 2026-11-23
 
 ### Added
