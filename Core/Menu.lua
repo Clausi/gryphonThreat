@@ -8,8 +8,8 @@ local _, ns = ...
 -- A menu is described by a generator(root) that fills a node on every open:
 --   node:AddTitle(text)
 --   node:AddDivider()
---   node:AddButton(text, onClick) -> entry; onClick(entry) returns true to keep the menu open (its
---     texts are read again), anything else closes it
+--   node:AddButton(text, onClick) -> entry; onClick(entry) returns true to keep the menu open (the
+--     generator runs again, so texts and marks show the new state), anything else closes it
 --   node:AddSubmenu(text) -> node of the submenu, opened on mouseover
 --   entry:SetEnabled(enabled), entry:SetTooltip(func(tooltip)), entry:SetRadio(selected),
 --     entry:SetCheckbox(checked)
@@ -130,7 +130,7 @@ function Node:AddSubmenu(text)
 end
 
 -- The open menu: its owner, root node and one frame per level (1 = root menu).
-local state = { owner = nil, root = nil, depth = 0 }
+local state = { owner = nil, root = nil, generator = nil, depth = 0 }
 local levels = {}
 local measureFrame, measure
 
@@ -155,7 +155,7 @@ end
 function Menu.Close()
     local owner = state.owner
     CloseLevels(0)
-    state.owner, state.root = nil, nil
+    state.owner, state.root, state.generator = nil, nil, nil
     if owner and owner.OnMenuClosed then
         owner:OnMenuClosed()
     end
@@ -179,7 +179,7 @@ local function OnRowEnter(row)
         end
     end
     if entry.submenu and not entry.disabled and state.depth == level.depth then
-        OpenSubmenu(row, entry.submenu, level.depth + 1)
+        OpenSubmenu(row, entry.submenu, level.depth + 1, row.index)
     end
     if entry.tooltip then
         GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
@@ -283,6 +283,7 @@ local function UpdateRows(level)
                 row = CreateRow(level)
                 level.rows[used] = row
             end
+            row.index = i
             BindRow(row, entries[i], level)
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", 0, -top)
@@ -421,20 +422,43 @@ local function ShowLevel(node, depth, scale, setPoint)
     return level
 end
 
-function OpenSubmenu(row, node, depth)
+function OpenSubmenu(row, node, depth, index)
     if #node.entries == 0 then
         return
     end
-    ShowLevel(node, depth, levels[1]:GetScale(), function(level)
+    local level = ShowLevel(node, depth, levels[1]:GetScale(), function(frame)
         -- The submenu's first row next to the row, its border next to the parent's border.
-        level:SetPoint("TOPLEFT", row, "TOPRIGHT", PADDING_X, PADDING_TOP)
+        frame:SetPoint("TOPLEFT", row, "TOPRIGHT", PADDING_X, PADDING_TOP)
     end)
+    -- Position of the opening entry in the parent, to find the submenu again on Refresh.
+    level.parentIndex = index
 end
 
--- Reads the texts and states of all open levels again (e.g. after an entry changed counts).
+-- Runs the generator again and shows the new entries in all open levels, e.g. after a click on a
+-- checkbox. An open submenu stays open if the entry at its position still has a submenu.
 function Menu.Refresh()
-    for i = 1, state.depth do
-        Layout(levels[i], true)
+    if not IsOpen() then
+        return
+    end
+    local root = NewNode()
+    state.generator(root)
+    state.root = root
+    local node = root
+    for depth = 1, state.depth do
+        local level = levels[depth]
+        if depth > 1 then
+            local entry = node.entries[level.parentIndex]
+            node = entry and entry.submenu
+            if not node or #node.entries == 0 then
+                CloseLevels(depth - 1)
+                break
+            end
+        end
+        level.node = node
+        Layout(level, true)
+    end
+    if #root.entries == 0 then
+        Menu.Close()
     end
 end
 
@@ -457,7 +481,7 @@ function Menu.Open(owner, generator, anchor)
             end
         end)
     end
-    state.owner, state.root = owner, root
+    state.owner, state.root, state.generator = owner, root, generator
     -- The owner's window may be scaled differently from UIParent.
     local scale = owner:GetEffectiveScale() / UIParent:GetEffectiveScale()
     ShowLevel(root, 1, scale, anchor or function(level)
