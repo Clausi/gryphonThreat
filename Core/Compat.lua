@@ -141,8 +141,3 @@ function Compat.GetClassIconAtlas(classFilename)
     end
     return GetClassAtlas(classFilename)
 end
-
--- Opens a context menu at owner (Blizzard's Menu system on Retail and Forever).
-function Compat.OpenContextMenu(owner, generator)
-    return MenuUtil.CreateContextMenu(owner, generator)
-end

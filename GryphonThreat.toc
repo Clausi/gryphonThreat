@@ -29,6 +29,7 @@ Core\Init.lua
 Core\Compat.lua
 Core\Names.lua
 Core\Util.lua
+Core\Menu.lua
 
 # Modules
 Modules\ThreatData.lua

@@ -30,12 +30,15 @@ read_globals = {
     "C_AddOns",
     "Constants",
     "C_CVar",
+    "C_Texture",
     "C_Secrets",
     "C_Timer",
     "unpack",
     "CreateColor",
     "CreateColorFromRGBHexString",
     "CreateFrame",
+    "GetCursorPosition",
+    "PlaySound",
     "GetAddOnMemoryUsage",
     "UpdateAddOnMemoryUsage",
     "GetClassAtlas",
@@ -57,16 +60,18 @@ read_globals = {
     -- UI helpers
     "AbbreviateLargeNumbers",
     "BreakUpLargeNumbers",
-    "MenuUtil",
     "MinimalSliderWithSteppersMixin",
 
     -- Frames
     "DEFAULT_CHAT_FRAME",
+    "GameTooltip",
     "UIParent",
 
     -- Constants and global strings
     "RAID_CLASS_COLORS",
     "UNKNOWN",
+    "FILTER",
+    "SOUNDKIT",
     "DAMAGE_METER_STATUS_BAR_DEFAULT_COLOR",
     "DAMAGE_METER_STATUS_BAR_CREATURE_COLOR",
 }
