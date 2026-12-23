@@ -10,7 +10,7 @@ file only adds what is specific to GryphonThreat.
 
 ## Target clients
 
-- **Supported: Retail** (120105, `_retail_`, `live` branch of wow-ui-source), the client the addon
+- **Supported: Retail** (120107, `_retail_`, `live` branch of wow-ui-source), the client the addon
   is developed and tested on first.
 - **Supported: WoW Forever** (16001, `_forever_`, `forever` branch of wow-ui-source). Test every
   change there too. Keep it in mind for every design decision (Mainline UI and API, "First Surname"

@@ -35,7 +35,7 @@ for WoWInterface (BBCode) in [docs/addon-description-wowinterface.txt](docs/addo
 
 | Client  | Interface | Status    |
 | ------- | --------- | --------- |
-| Retail  | 120105    | Supported |
+| Retail  | 120107    | Supported |
 | Forever | 16001     | Supported |
 
 Both use the Mainline UI and API. Client differences are handled in `Core/Compat.lua`.
